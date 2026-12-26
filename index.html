@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ffffff">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' blob: data:; connect-src 'self'; worker-src 'self' blob:; object-src 'none'; base-uri 'none'">
+  <title>underbuy studio</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icon-192.png">
+  <link rel="apple-touch-icon" href="./icon-192.png">
+  <link rel="stylesheet" href="./src/style.css">
+</head>
+<body>
+  <header><div class="wrap bar">
+    <div class="brand"><i aria-hidden="true"></i>underbuy<span>studio</span></div>
+    <div class="row"><span class="local">Локальная обработка</span>
+      <button id="settings" data-icon="settings" aria-expanded="false">Настройки</button>
+    </div>
+  </div></header>
+  <main class="wrap">
+    <input id="upload" type="file" accept="image/png,image/jpeg,image/webp,.jpg,.jpeg,.png,.webp" multiple hidden>
+    <section id="empty">
+      <div id="drop">
+        <div class="picture" data-icon="picture"></div>
+        <h1>Вставьте фотографию</h1>
+        <p><kbd id="mod">⌘</kbd> <kbd>V</kbd> или перетащите файлы сюда</p>
+        <div class="row"><button class="primary" data-icon="upload" data-upload>Выбрать файлы</button>
+          <button id="paste" data-icon="copy">Вставить</button></div>
+        <small>JPG, PNG, WebP</small>
+      </div>
+    </section>
+    <section id="work" hidden>
+      <div class="bar tools">
+        <div class="row"><button data-upload data-icon="plus">Добавить</button>
+          <button id="retry" data-icon="retry">Обработать заново</button>
+          <button id="reset" data-icon="reset">Сбросить</button>
+        </div>
+        <div class="row">
+          <button id="zip" data-icon="download" hidden>Скачать ZIP</button>
+          <button id="clear" data-icon="close" title="Очистить · Esc" aria-label="Очистить"></button>
+        </div>
+      </div>
+      <div id="queue" hidden></div>
+      <div class="panels">
+        <article>
+          <div class="bar caption"><h2>Оригинал</h2><span id="inputSize"></span></div>
+          <div class="frame"><img id="source" alt="Исходная фотография"></div>
+        </article>
+        <article>
+          <div class="bar caption"><h2>Результат</h2><span id="outputSize"></span></div>
+          <div class="frame" id="preview">
+            <div id="square" hidden>
+              <img id="result" alt="Готовая фотография" draggable="false">
+            </div>
+            <div id="progress" role="status"></div>
+          </div>
+          <div class="bar sizing">
+            <label for="fill">Размер товара</label>
+            <button id="smaller" aria-label="Уменьшить товар">−</button>
+            <input id="fill" type="range" min="40" max="100" step="1" value="84">
+            <button id="larger" aria-label="Увеличить товар">+</button>
+            <output id="fillValue" for="fill">84%</output>
+          </div>
+          <div class="bar actions">
+            <button id="compare" data-icon="eye" aria-pressed="false">Сравнить</button>
+            <div class="row"><button id="copy" data-icon="copy">Копировать</button>
+              <button id="download" data-icon="download" class="primary">Скачать</button>
+            </div>
+          </div>
+        </article>
+      </div>
+      <div class="bar editing">
+        <div class="row"><button id="move" data-icon="move" aria-pressed="false">Переместить</button>
+          <button id="center" data-icon="center">По центру</button>
+          <button id="mask" data-icon="brush" aria-pressed="false">Маска</button>
+        </div>
+        <div class="row"><button id="undo" data-icon="undo" title="Отменить" aria-label="Отменить"></button>
+          <button id="redo" data-icon="redo" title="Повторить" aria-label="Повторить"></button>
+        </div>
+      </div>
+      <section id="editor" hidden>
+        <div class="bar tools"><div class="row">
+          <button id="restore" aria-pressed="true" data-icon="brush">Восстановить</button>
+          <button id="pan" aria-pressed="false" data-icon="move">Сдвиг</button>
+          <button id="erase" aria-pressed="false" data-icon="erase">Ластик</button>
+          <label>Кисть <input id="radius" type="range" min="1" max="200" value="32"><output id="diameter">32 px</output></label>
+          <label>Зум <input id="zoom" type="range" min="1" max="8" step=".25" value="1"><output id="zoomValue">1×</output></label>
+        </div><button id="done" class="primary">Готово</button></div>
+        <div id="viewport"><canvas id="paint"></canvas></div>
+      </section>
+    </section>
+    <aside id="panel" hidden>
+      <div class="bar"><h2>Настройки каталога</h2><button id="hide" data-icon="close" aria-label="Закрыть"></button></div>
+      <label>Модель<select id="model">
+        <option value="auto">Автоматически</option>
+        <option value="full">BiRefNet Lite · 512 px</option>
+        <option value="compact">U²-Netp · 320 px</option>
+      </select></label>
+      <p class="hint">Для сложных контуров выберите BiRefNet. На телефонах и в Safari автоматически используется U²-Netp.</p>
+      <label>Размер холста<select id="size">
+        <option value="0">Оригинальное качество</option>
+        <option value="800">800 × 800</option><option value="1080">1080 × 1080</option>
+        <option value="1500">1500 × 1500</option><option value="2048">2048 × 2048</option>
+      </select></label>
+      <label>Отступы<input id="padding" type="range" min="0" max="35"><output id="paddingValue"></output></label>
+      <label>Масштаб<input id="scale" type="range" min="50" max="150"><output id="scaleValue"></output></label>
+      <label>Фон<input id="color" type="color"></label>
+      <label>Формат<select id="format"><option value="png">PNG · без потерь</option><option value="jpeg">JPEG</option><option value="webp">WebP</option></select></label>
+      <label id="qualityRow">Качество<input id="quality" type="range" min="60" max="100"><output id="qualityValue"></output></label>
+      <button id="defaults">Вернуть настройки по умолчанию</button>
+    </aside>
+    <footer class="bar"><span id="status" role="status" aria-live="polite"></span>
+      <button id="keys" data-icon="keyboard">Горячие клавиши</button>
+    </footer>
+  </main>
+  <dialog id="help"><div class="bar"><h2>Горячие клавиши</h2><button id="closeHelp" data-icon="close" aria-label="Закрыть"></button></div>
+    <dl id="shortcuts"></dl>
+  </dialog>
+  <script type="module" src="./src/main.ts"></script>
+</body></html>
